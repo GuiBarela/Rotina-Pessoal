@@ -2,6 +2,18 @@
 
 Painel pessoal que roda no seu computador com servidor local e banco SQLite. Tem as seções **Hoje, Trabalho, Agenda, Notas, Autocuidado, Fitness, Finanças, Metas e Equipe**. **Não precisa instalar dependências**: só o Node.js 22.5 ou mais novo.
 
+## Instalar em outro computador (Windows)
+
+Abra o **PowerShell** e cole (funciona mesmo sem Git instalado):
+
+```powershell
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { winget install --id Git.Git -e --silent --accept-source-agreements --accept-package-agreements; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') }; cd $env:USERPROFILE; if (-not (Test-Path .\Rotina-Pessoal)) { git clone https://github.com/GuiBarela/Rotina-Pessoal.git }; powershell -ExecutionPolicy Bypass -File .\Rotina-Pessoal\instalar.ps1
+```
+
+Como o repositório é privado, na primeira vez o Git abre o login do GitHub no navegador.
+
+O `instalar.ps1` instala o Node.js e o Git se faltarem (pelo winget), baixa ou atualiza o painel em `%USERPROFILE%\Rotina-Pessoal`, cria o atalho **Painel de rotina** na Área de Trabalho e abre o painel. Rodar de novo **atualiza** para a versão mais nova, sem mexer nos seus dados.
+
 ## Como iniciar
 
 - **Windows:** dois cliques em `iniciar.bat`. O navegador abre em http://localhost:3210.
