@@ -1,0 +1,13 @@
+﻿{
+  "name": "painel-rotina",
+  "version": "1.0.0",
+  "description": "Painel pessoal de rotina com servidor local e banco SQLite, sem dependÃªncias.",
+  "private": true,
+  "main": "server.js",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "open": "node --disable-warning=ExperimentalWarning server.js --open",
+    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.js"
+  }
+}

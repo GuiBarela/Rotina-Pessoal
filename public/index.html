@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e9eff3">
+<title>Painel</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="auth" class="auth" hidden>
+  <div class="auth-card">
+    <div class="logo big"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+    <div id="authBody"></div>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <div class="top">
+    <nav class="nav wrap-in" aria-label="Seções">
+      <a class="logo" href="#hoje" aria-label="Início"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></a>
+      <div class="links" id="links"><span class="ind" id="ind"></span></div>
+      <button class="chip" id="timerChip" hidden title="Ir para o foco"></button>
+      <button class="navbtn" id="settingsBtn" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="navbtn out" id="logout"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"/></svg><span>Sair</span></button>
+    </nav>
+  </div>
+  <div class="offline" id="offline" hidden>Sem conexão com o servidor. Tentando de novo…</div>
+  <main class="wrap" id="view" tabindex="-1"></main>
+</div>
+
+<dialog id="formDlg" class="modal"></dialog>
+<div class="toast" id="toast" role="status"><span id="toastTx"></span><button class="tbtn" id="undo">Desfazer</button></div>
+
+<script src="js/core.js"></script>
+<script src="js/views-main.js"></script>
+<script src="js/views-life.js"></script>
+<script src="js/autocuidado.js"></script>
+<script>P.boot()</script>
+</body>
+</html>

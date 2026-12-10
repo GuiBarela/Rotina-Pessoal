@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "painel",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--disable-warning=ExperimentalWarning", "server.js"],
+      "port": 3210
+    },
+    {
+      "name": "painel-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--disable-warning=ExperimentalWarning", "-e", "process.env.PORT='3299';process.env.DATA_DIR=require('path').join(require('os').tmpdir(),'painel-preview');require('./server.js').start()"],
+      "port": 3299
+    }
+  ]
+}
