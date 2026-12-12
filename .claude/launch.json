@@ -4,13 +4,18 @@
     {
       "name": "painel",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["--disable-warning=ExperimentalWarning", "server.js"],
+      "runtimeArgs": [
+        "server.js"
+      ],
       "port": 3210
     },
     {
-      "name": "painel-preview",
+      "name": "painel-fake",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["--disable-warning=ExperimentalWarning", "-e", "process.env.PORT='3299';process.env.DATA_DIR=require('path').join(require('os').tmpdir(),'painel-preview');require('./server.js').start()"],
+      "runtimeArgs": [
+        "-e",
+        "process.env.PAINEL_FAKE='1';process.env.PORT='3299';require('./server.js').start()"
+      ],
       "port": 3299
     }
   ]

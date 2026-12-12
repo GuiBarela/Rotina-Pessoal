@@ -2,12 +2,12 @@
 # Instala o Node.js e o Git se faltarem, baixa (ou atualiza) o painel,
 # cria um atalho na Area de Trabalho e abre o painel.
 # Rodar de novo atualiza o painel para a versao mais nova do GitHub.
-# Seus dados (pasta data) nunca sao apagados nem enviados.
+# Os dados e o login ficam no Supabase (configure em public/js/config.js).
 
 $ErrorActionPreference = 'Stop'
 $Repo = 'https://github.com/GuiBarela/Rotina-Pessoal.git'
 $Dest = Join-Path $env:USERPROFILE 'Rotina-Pessoal'
-$NodeMin = [version]'22.5'
+$NodeMin = [version]'18.0'
 
 function Update-SessionPath {
   $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')

@@ -340,3 +340,6 @@ select option{background:var(--solid)}
 /* telas grandes: um pouco mais de desfoque não custa; celulares: menos, para ficar leve */
 @media(max-width:600px){.card,.nav,.wday,.daynav,.modal{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}}
 @media(prefers-reduced-transparency:reduce){.card,.nav,.wday,.daynav,.auth-card,.modal{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+.authlinks{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:16px 0 0}
+.auth-card ol li{margin:6px 0}

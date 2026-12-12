@@ -37,19 +37,16 @@ const initials = s => String(s).trim().split(/\s+/).slice(0, 2).map(w => w[0] ||
 const P = { settings: { waterGoal: 8, cupMl: 250, focusMin: 25, longFocusMin: 50, breakMin: 5 }, user: null, views: {} };
 let retryT = 0;
 async function api(method, url, body) {
-  if (body === undefined && method !== 'GET' && method !== 'DELETE') body = {};
-  let r;
+  // Os dados vêm do Supabase pela camada js/db.js, que atende as mesmas rotas de antes.
   try {
-    r = await fetch(url, { method, credentials: 'same-origin', headers: body !== undefined ? { 'Content-Type': 'application/json' } : {}, body: body !== undefined ? JSON.stringify(body) : undefined });
-  } catch {
-    $('#offline').hidden = false; clearTimeout(retryT); retryT = setTimeout(() => P.user && render(), 4000);
-    throw new Error('Servidor fora do ar. Verifique se ele está rodando.');
+    const r = await DB.request(method, url, body === undefined ? undefined : JSON.parse(JSON.stringify(body)));
+    $('#offline').hidden = true;
+    return r;
+  } catch (e) {
+    if (e.offline) { $('#offline').hidden = false; clearTimeout(retryT); retryT = setTimeout(() => P.user && render(), 5000); }
+    if (e.status === 401 && !url.startsWith('/api/auth/')) { P.user = null; showAuth(); }
+    throw e;
   }
-  $('#offline').hidden = true;
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && !url.startsWith('/api/auth/')) { P.user = null; showAuth(true); throw new Error('Sua sessão terminou. Entre de novo.'); }
-  if (!r.ok) throw new Error(j.error || `Erro ${r.status}`);
-  return j;
 }
 // Muda a tela na hora; se o servidor recusar, avisa e redesenha a tela com o estado real.
 async function act(req, onOk) {
@@ -162,32 +159,66 @@ document.addEventListener('pointermove', e => {
   });
 }, { passive: true });
 
-/* ---------------- login ---------------- */
-async function showAuth(hasUser, name = '') {
+/* ---------------- login (Supabase Auth: e-mail e senha) ---------------- */
+function authCard(html) {
   $('#app').hidden = true; $('#auth').hidden = false; $('#formDlg').open && $('#formDlg').close();
-  const body = $('#authBody');
-  if (hasUser === undefined) { try { const s = await api('GET', '/api/auth/status'); hasUser = s.hasUser; name = s.name; } catch (e) { body.innerHTML = `<h1>Painel</h1><p>${esc(e.message)}</p>`; setTimeout(() => showAuth(), 4000); return; } }
-  body.innerHTML = hasUser
-    ? `<h1>${name ? 'Olá, ' + esc(name) : 'Entrar'}</h1><p>Digite sua senha para abrir o painel.</p>
-       <form id="authForm"><input type="password" name="password" placeholder="Senha" autocomplete="current-password" required aria-label="Senha"><p class="merr" hidden></p><button class="btn pri">Entrar</button></form>`
-    : `<h1>Bem-vindo</h1><p>Crie sua conta. Ela fica só neste computador.</p>
-       <form id="authForm"><input type="text" name="name" placeholder="Seu nome" maxlength="40" required aria-label="Seu nome" autocomplete="given-name">
-       <input type="password" name="password" placeholder="Senha (mín. 4 caracteres)" minlength="4" autocomplete="new-password" required aria-label="Senha">
-       <input type="password" name="confirm" placeholder="Repita a senha" autocomplete="new-password" required aria-label="Repita a senha">
-       <p class="merr" hidden></p><button class="btn pri">Criar conta</button></form>`;
-  const f = $('#authForm'), err = $('.merr', f);
+  $('#authBody').innerHTML = html;
+}
+function authFail(f, msg) {
+  const err = $('.merr', f); err.textContent = msg; err.hidden = false;
+  const c = $('.auth-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+}
+function showSetupNeeded() {
+  authCard(`<h1>Configurar o Supabase</h1><p>Falta ligar o painel ao seu projeto do Supabase.</p>
+    <ol style="text-align:left;color:var(--mute);padding-left:20px;margin:0">
+      <li>No Supabase, abra <b>SQL Editor</b> e rode o arquivo <code>supabase/schema.sql</code>.</li>
+      <li>Em <b>Project Settings → API</b>, copie a <b>Project URL</b> e a <b>anon key</b>.</li>
+      <li>Cole as duas em <code>public/js/config.js</code> e recarregue esta página.</li></ol>`);
+}
+function showAuth(mode = 'login', note = '') {
+  if (!DB.configured) return showSetupNeeded();
+  const forms = {
+    login: `<h1>Entrar</h1><p>${note ? esc(note) : 'Use o e-mail e a senha da sua conta.'}</p>
+      <form id="authForm"><input type="email" name="email" placeholder="E-mail" autocomplete="email" required aria-label="E-mail">
+      <input type="password" name="password" placeholder="Senha" autocomplete="current-password" required aria-label="Senha">
+      <p class="merr" hidden></p><button class="btn pri">Entrar</button></form>
+      <p class="authlinks"><button class="navbtn" data-go="signup">Criar conta</button><button class="navbtn" data-go="forgot">Esqueci a senha</button></p>`,
+    signup: `<h1>Criar conta</h1><p>Seus dados ficam no seu projeto do Supabase.</p>
+      <form id="authForm"><input type="text" name="name" placeholder="Seu nome" maxlength="40" required aria-label="Seu nome" autocomplete="given-name">
+      <input type="email" name="email" placeholder="E-mail" autocomplete="email" required aria-label="E-mail">
+      <input type="password" name="password" placeholder="Senha (mín. 6 caracteres)" minlength="6" autocomplete="new-password" required aria-label="Senha">
+      <input type="password" name="confirm" placeholder="Repita a senha" autocomplete="new-password" required aria-label="Repita a senha">
+      <p class="merr" hidden></p><button class="btn pri">Criar conta</button></form>
+      <p class="authlinks"><button class="navbtn" data-go="login">Já tenho conta</button></p>`,
+    forgot: `<h1>Recuperar senha</h1><p>Enviamos um link para você criar uma senha nova.</p>
+      <form id="authForm"><input type="email" name="email" placeholder="E-mail" autocomplete="email" required aria-label="E-mail">
+      <p class="merr" hidden></p><button class="btn pri">Enviar link</button></form>
+      <p class="authlinks"><button class="navbtn" data-go="login">Voltar</button></p>`,
+    recover: `<h1>Nova senha</h1><p>Escolha a senha nova da sua conta.</p>
+      <form id="authForm"><input type="password" name="password" placeholder="Nova senha (mín. 6)" minlength="6" autocomplete="new-password" required aria-label="Nova senha">
+      <p class="merr" hidden></p><button class="btn pri">Salvar senha</button></form>`,
+  };
+  authCard(forms[mode]);
+  $$('#authBody [data-go]').forEach(b => b.onclick = () => showAuth(b.dataset.go));
+  const f = $('#authForm');
   setTimeout(() => $('input', f).focus(), 50);
   f.onsubmit = async e => {
     e.preventDefault();
-    const d = Object.fromEntries(new FormData(f));
+    const d = Object.fromEntries(new FormData(f)), btn = $('button', f);
+    btn.disabled = true;
     try {
-      if (!hasUser && d.password !== d.confirm) throw new Error('As senhas não são iguais');
-      const r = await api('POST', hasUser ? '/api/auth/login' : '/api/auth/setup', hasUser ? { password: d.password } : { name: d.name, password: d.password });
+      if (mode === 'signup') {
+        if (d.password !== d.confirm) throw new Error('As senhas não são iguais');
+        const r = await api('POST', '/api/auth/setup', { name: d.name, email: d.email, password: d.password });
+        if (r.confirm) return showAuth('login', `Conta criada! Abra o link que enviamos para ${r.email} e depois entre aqui.`);
+        P.user = r.user; return startApp();
+      }
+      if (mode === 'forgot') { await api('POST', '/api/auth/forgot', { email: d.email }); return showAuth('login', 'Se o e-mail tiver conta, o link para nova senha chega em instantes.'); }
+      if (mode === 'recover') { await api('POST', '/api/auth/new-password', { password: d.password }); toast('Senha alterada'); history.replaceState(null, '', location.pathname); return boot(); }
+      const r = await api('POST', '/api/auth/login', { email: d.email, password: d.password });
       P.user = r.user; startApp();
-    } catch (x) {
-      err.textContent = x.message; err.hidden = false;
-      const c = $('.auth-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
-    }
+    } catch (x) { authFail(f, x.message); }
+    finally { btn.disabled = false; }
   };
 }
 async function startApp() {
@@ -199,7 +230,7 @@ async function startApp() {
 $('#logout').onclick = async () => {
   if (!await ask('Sair', 'Fechar a sessão neste navegador?', 'Sair')) return;
   try { await api('POST', '/api/auth/logout'); } catch {}
-  P.user = null; showAuth();
+  P.user = null; showAuth('login');
 };
 
 /* ---------------- ajustes ---------------- */
@@ -214,7 +245,7 @@ $('#settingsBtn').onclick = () => {
       { name: 'focusMin', label: 'Foco (min)', type: 'number', value: s.focusMin, min: 1, max: 180, step: 1, half: true },
       { name: 'longFocusMin', label: 'Foco longo (min)', type: 'number', value: s.longFocusMin, min: 1, max: 240, step: 1, half: true },
       { name: 'breakMin', label: 'Pausa (min)', type: 'number', value: s.breakMin, min: 1, max: 60, step: 1, half: true },
-      { name: 'currentPassword', label: 'Senha atual (só para trocar a senha)', type: 'password', half: true },
+      { name: 'currentPassword', label: 'Senha atual (só para trocar)', type: 'password', half: true },
       { name: 'newPassword', label: 'Nova senha', type: 'password', half: true },
     ],
     danger: { label: 'Backup e dados…', onClick: dataDialog },
@@ -227,26 +258,33 @@ $('#settingsBtn').onclick = () => {
     },
   });
 };
+function download(name, obj) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' }));
+  const link = document.createElement('a'); link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+async function backupFile(prefix = 'painel') { const data = await api('GET', '/api/export'); download(`${prefix}-${dkey()}.json`, data); return data; }
 function dataDialog() {
   const dlg = $('#formDlg');
   dlg.innerHTML = `<form method="dialog" class="mform"><div class="mhead"><h2>Backup e dados</h2><button class="ic" value="x" aria-label="Fechar">${ICON.x}</button></div>
-    <p class="sub">O servidor faz uma cópia automática por dia em <b>data/backups</b> e guarda as 14 mais recentes.</p>
-    <div class="quick"><a class="btn" href="/api/export" download>Exportar (.json)</a><label class="btn">Importar…<input type="file" id="impFile" accept=".json,application/json" hidden></label><button type="button" class="btn" id="bkNow">Backup agora</button></div>
+    <p class="sub">Seus dados ficam no Supabase. Exporte um arquivo de vez em quando para ter uma cópia sua. O arquivo também serve para trazer os dados do painel antigo.</p>
+    <div class="quick"><button type="button" class="btn" id="expBtn">Exportar (.json)</button><label class="btn">Importar…<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
     <h3 style="margin:22px 0 6px;font-size:16px">Recomeçar</h3>
-    <div class="quick"><button type="button" class="btn" id="rsSample">Recarregar exemplos</button><button type="button" class="btn danger" id="rsAll">Apagar tudo</button></div></form>`;
+    <div class="quick"><button type="button" class="btn" id="rsSample">Carregar exemplos</button><button type="button" class="btn danger" id="rsAll">Apagar tudo</button></div></form>`;
   dlg.showModal();
-  $('#bkNow').onclick = () => act(() => api('POST', '/api/backup'), r => toast('Backup salvo: ' + r.file));
+  $('#expBtn').onclick = () => act(() => backupFile(), () => toast('Backup baixado'));
   $('#impFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     let data; try { data = JSON.parse(await f.text()); } catch { return toast('Arquivo inválido'); }
     dlg.close();
-    if (!await ask('Importar backup', 'Isso substitui todos os dados atuais (sua conta e senha continuam). Uma cópia de segurança é feita antes.', 'Importar')) return;
-    act(() => api('POST', '/api/import', data), () => { toast('Backup importado'); render(); });
+    if (!await ask('Importar backup', 'Isso substitui todos os dados atuais da sua conta. Antes, baixamos uma cópia do que existe hoje.', 'Importar')) return;
+    toast('Importando…');
+    act(async () => { await backupFile('painel-antes-de-importar'); return api('POST', '/api/import', data); }, async () => { P.settings = await api('GET', '/api/settings'); toast('Backup importado'); render(); });
   };
   const reset = sample => async () => {
     dlg.close();
-    if (!await ask(sample ? 'Recarregar exemplos' : 'Apagar tudo', 'Todos os dados serão substituídos. Um backup é salvo antes em data/backups.', sample ? 'Recarregar' : 'Apagar')) return;
-    act(() => api('POST', '/api/reset', { sample }), () => { toast(sample ? 'Exemplos carregados' : 'Tudo apagado'); render(); });
+    if (!await ask(sample ? 'Carregar exemplos' : 'Apagar tudo', 'Todos os dados da sua conta serão substituídos. Antes, baixamos uma cópia do que existe hoje.', sample ? 'Carregar' : 'Apagar')) return;
+    act(async () => { await backupFile('painel-antes-de-zerar'); return api('POST', '/api/reset', { sample }); }, () => { toast(sample ? 'Exemplos carregados' : 'Tudo apagado'); render(); });
   };
   $('#rsSample').onclick = reset(true); $('#rsAll').onclick = reset(false);
 }
@@ -294,11 +332,17 @@ const timer = (() => {
 $('#timerChip').onclick = () => { location.hash = 'trabalho'; };
 
 async function boot() {
+  if (!DB.configured) return showSetupNeeded();
+  if (/type=recovery/.test(location.hash)) return; // o Supabase avisa pelo evento PASSWORD_RECOVERY
   try {
     const s = await api('GET', '/api/auth/status');
-    if (s.user) { P.user = s.user; startApp(); } else showAuth(s.hasUser, s.name);
-  } catch (e) { showAuth(); }
+    if (s.user) { P.user = s.user; startApp(); } else showAuth('login');
+  } catch (e) { authCard(`<h1>Painel</h1><p>${esc(e.message)}</p>`); setTimeout(boot, 5000); }
 }
+DB.onAuth(ev => {
+  if (ev === 'PASSWORD_RECOVERY') showAuth('recover');
+  if (ev === 'SIGNED_OUT' && P.user) { P.user = null; showAuth('login'); }
+});
 
 Object.assign(P, { $, $$, esc, pad, dkey, parseKey, addDays, ddmm, fmtDay, relDay, brl, parseMoney, num, mins, ICON, chk, acts, more, stagger, avatarColor, initials, api, act, removeWithUndo, toast, form, ask, render, timer, boot, NAV });
 return P;

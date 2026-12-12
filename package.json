@@ -1,13 +1,16 @@
-﻿{
+{
   "name": "painel-rotina",
-  "version": "1.0.0",
-  "description": "Painel pessoal de rotina com servidor local e banco SQLite, sem dependÃªncias.",
+  "version": "2.0.0",
+  "description": "Painel pessoal (rotina, trabalho, agenda, notas, fitness, finanças, metas e equipe) com dados e login no Supabase.",
   "private": true,
   "main": "server.js",
-  "engines": { "node": ">=22.5" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server.js",
-    "open": "node --disable-warning=ExperimentalWarning server.js --open",
-    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.js"
+    "start": "node server.js",
+    "open": "node server.js --open",
+    "test": "node --test test/logic.test.js test/db.test.js",
+    "exportar-antigo": "node --disable-warning=ExperimentalWarning scripts/exportar-sqlite.js"
   }
 }

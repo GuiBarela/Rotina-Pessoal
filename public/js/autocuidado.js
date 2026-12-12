@@ -14,7 +14,7 @@ function flush(beacon) {
   clearTimeout(pendT);
   if (!pendDate || !Object.keys(pend).length) return;
   const body = pend, d = pendDate; pend = {}; pendDate = null;
-  if (beacon) { fetch('/api/day/' + d, { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }); return; }
+  if (beacon) { DB.request('PATCH', '/api/day/' + d, body).catch(() => {}); return; }
   act(() => api('PATCH', '/api/day/' + d, body), () => { const s = $('#saved'); if (s) { s.textContent = 'Salvo'; setTimeout(() => { if (s.textContent === 'Salvo') s.textContent = ''; }, 1500); } });
 }
 addEventListener('pagehide', () => flush(true));
