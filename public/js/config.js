@@ -3,6 +3,6 @@
 // A anon key (ou publishable key) pode ficar aqui: quem protege os dados são as regras (RLS) do supabase/schema.sql.
 // NUNCA coloque aqui a service_role key nem a senha do banco.
 window.PAINEL_CONFIG = {
-  supabaseUrl: 'https://SEU-PROJETO.supabase.co',
-  supabaseAnonKey: 'COLE_AQUI_A_ANON_KEY',
+  supabaseUrl: 'https://ykagqsrbdysnozamyolr.supabase.co',
+  supabaseAnonKey: 'sb_publishable_Xf7PWQ4AldILJ2FOOPrwvA_MnM1TWcj',
 };
