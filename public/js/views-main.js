@@ -11,11 +11,10 @@ F.task = (t = {}, members = [], projects = [], done) => form({
     { name: 'text', label: 'Tarefa', value: t.text, required: true, max: 300 },
     { name: 'due', label: 'Prazo', type: 'date', value: t.due || '', half: true },
     { name: 'project', label: 'Projeto', value: t.project || '', list: projects, half: true, max: 40 },
-    { name: 'member_id', label: 'Responsável', type: 'select', value: t.member_id || '', options: [['', 'Eu'], ...members.map(m => [m.id, m.name])], half: true },
     { name: 'priority', label: 'Importante', type: 'checkbox', value: !!t.priority, half: true },
   ],
   danger: t.id ? { label: 'Remover', onClick: () => removeWithUndo('tasks', t.id, 'Tarefa removida', done) } : null,
-  onSubmit: async d => { const body = { ...d, due: d.due || null, member_id: d.member_id || null }; await (t.id ? api('PATCH', '/api/tasks/' + t.id, body) : api('POST', '/api/tasks', body)); done && done(); },
+  onSubmit: async d => { const body = { ...d, due: d.due || null }; await (t.id ? api('PATCH', '/api/tasks/' + t.id, body) : api('POST', '/api/tasks', body)); done && done(); },
 });
 F.event = (e = {}, done) => form({
   title: e.id ? 'Editar compromisso' : 'Novo compromisso', submit: e.id ? 'Salvar' : 'Adicionar',

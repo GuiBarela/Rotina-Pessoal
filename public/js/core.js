@@ -123,7 +123,7 @@ function ask(title, text, okLabel = 'Confirmar') {
 }
 
 /* ---------------- menu e rotas ---------------- */
-const NAV = [['hoje', 'Hoje'], ['trabalho', 'Trabalho'], ['agenda', 'Agenda'], ['notas', 'Notas'], ['autocuidado', 'Autocuidado'], ['fitness', 'Fitness'], ['financas', 'Finanças'], ['metas', 'Metas'], ['equipe', 'Equipe']];
+const NAV = [['hoje', 'Hoje'], ['trabalho', 'Trabalho'], ['agenda', 'Agenda'], ['notas', 'Notas'], ['autocuidado', 'Autocuidado'], ['fitness', 'Fitness'], ['financas', 'Finanças'], ['metas', 'Metas']];
 $('#links').insertAdjacentHTML('beforeend', NAV.map(([k, l]) => `<a href="#${k}" data-k="${k}">${l}</a>`).join(''));
 let current = null;
 function moveInd() {

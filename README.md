@@ -1,6 +1,6 @@
 # Painel
 
-Painel pessoal em estilo liquid glass com as seções **Hoje, Trabalho, Agenda, Notas, Autocuidado, Fitness, Finanças, Metas e Equipe**.
+Painel pessoal em estilo liquid glass com as seções **Hoje, Trabalho, Agenda, Notas, Autocuidado, Fitness, Finanças e Metas**.
 Os dados e o login ficam no **Supabase**: é só abrir o site, de qualquer computador ou celular.
 
 ## Configurar o Supabase (uma vez)

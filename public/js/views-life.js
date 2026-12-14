@@ -1,5 +1,5 @@
 'use strict';
-/* Telas: Fitness, Finanças, Metas e Equipe */
+/* Telas: Fitness, Finanças e Metas */
 (() => {
 const { $, $$, esc, dkey, parseKey, addDays, ddmm, fmtDay, relDay, brl, num, mins, ICON, chk, acts, stagger, api, act, removeWithUndo, toast, form, avatarColor, initials } = P;
 
@@ -172,44 +172,6 @@ P.views.metas = {
         $('.big-money', c).textContent = Math.round(p * 100) + '%';
         $('.row1 .sub', c).textContent = `${num(g.current)} de ${num(g.target)} ${g.unit}`;
       });
-    };
-  },
-};
-
-/* ================= EQUIPE ================= */
-P.views.equipe = {
-  async render(el) {
-    el.innerHTML = `<div class="phead"><div><h1>Equipe</h1><p id="msum">&nbsp;</p></div><div class="acts"><button class="btn pri" id="newM">${ICON.plus} Novo membro</button></div></div><div class="cards" id="ml"></div>`;
-    let members = [], tasks = [];
-    const reload = () => this.render(el);
-    const edit = (m = {}) => form({
-      title: m.id ? 'Editar membro' : 'Novo membro', submit: m.id ? 'Salvar' : 'Adicionar',
-      fields: [{ name: 'name', label: 'Nome', value: m.name, required: true, max: 60 }, { name: 'role', label: 'Função', value: m.role || '', half: true, max: 60 }, { name: 'contact', label: 'Contato (e-mail ou telefone)', value: m.contact || '', half: true, max: 120 }],
-      danger: m.id ? { label: 'Remover', onClick: () => removeWithUndo('members', m.id, 'Membro removido', reload) } : null,
-      onSubmit: async d => { await (m.id ? api('PATCH', '/api/members/' + m.id, d) : api('POST', '/api/members', d)); reload(); },
-    });
-    $('#newM', el).onclick = () => edit();
-    try { [members, tasks] = await Promise.all([api('GET', '/api/members'), api('GET', '/api/tasks')]); } catch (e) { toast(e.message); return; }
-    $('#msum', el).textContent = `${members.length} ${members.length === 1 ? 'pessoa' : 'pessoas'} · ${tasks.filter(t => !t.done && t.member_id).length} tarefas delegadas em aberto`;
-    const projects = [...new Set(tasks.map(t => t.project).filter(Boolean))];
-    $('#ml', el).innerHTML = members.length ? members.map(m => {
-      const mine = tasks.filter(t => t.member_id === m.id && !t.done);
-      return `<section class="card hov" data-id="${esc(m.id)}"><div class="member"><span class="avatar" style="background:${avatarColor(m.name)}">${esc(P.initials(m.name))}</span>
-        <div style="flex:1"><h3>${esc(m.name)}</h3><div class="role">${esc(m.role || 'Sem função definida')}</div>${m.contact ? `<div class="sub">${esc(m.contact)}</div>` : ''}</div><button class="ic" data-a="edit" aria-label="Editar">${ICON.edit}</button></div>
-        <p class="dgh" style="margin:18px 0 4px"><span>Tarefas em aberto</span><span>${mine.length}</span></p>
-        <ul class="list">${mine.slice(0, 5).map(t => `<li class="li" data-t="${esc(t.id)}">${chk(false, 'Concluir ' + t.text)}<div class="main"><span class="t">${esc(t.text)}</span><span class="m">${[t.project && esc(t.project), t.due && 'até ' + ddmm(t.due)].filter(Boolean).join(' · ')}</span></div></li>`).join('') || '<li class="empty" style="font-size:15px">Nada pendente.</li>'}</ul>
-        <div class="quick"><button class="btn sm" data-a="task">${ICON.plus} Tarefa para ${esc(m.name.split(' ')[0])}</button></div></section>`;
-    }).join('') : '<p class="empty">Ninguém por aqui ainda. Adicione as pessoas com quem você trabalha para delegar tarefas.</p>';
-    stagger(el);
-    $('#ml', el).onclick = e => {
-      const b = e.target.closest('[data-a]'), c = e.target.closest('[data-id]'); if (!b || !c) return;
-      const m = members.find(x => x.id === c.dataset.id);
-      if (b.dataset.a === 'edit') edit(m);
-      if (b.dataset.a === 'task') P.forms.task({ member_id: m.id }, members, projects, reload);
-      if (b.dataset.a === 'toggle') {
-        const li = b.closest('.li'); li.classList.add('done'); b.classList.add('on');
-        act(() => api('PATCH', '/api/tasks/' + li.dataset.t, { done: true }), () => { toast('Tarefa concluída'); setTimeout(reload, 700); });
-      }
     };
   },
 };

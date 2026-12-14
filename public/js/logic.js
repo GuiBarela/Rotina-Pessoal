@@ -218,12 +218,10 @@ function sampleData(today = dateKey()) {
     const nf = isToday ? 1 : Math.floor(rnd() * 4);
     for (let f = 0; f < nf; f++) T.focus_sessions.push({ date: d, minutes: 25, kind: 'focus', ended_at: d + ' 10:00:00' });
   }
-  const ana = add('members', { name: 'Ana Souza', role: 'Design', contact: 'ana@exemplo.com' });
-  const leo = add('members', { name: 'Leo Martins', role: 'Desenvolvimento', contact: '(11) 95555-0142' });
   const task = (text, priority, due, done, project = '', member_id = null) => add('tasks', { text, priority, due, done, project, member_id, done_at: done ? nowStamp() : null });
   task('Pagar conta de luz', 1, today, false); task('Responder e-mails pendentes', 0, null, true);
   task('Agendar consulta no dentista', 0, addDays(today, 3), false); task('Revisar orçamento do mês', 1, addDays(today, 1), false);
-  task('Revisar protótipo da nova tela', 1, today, false, 'Site', ana); task('Corrigir bug do login', 0, addDays(today, 2), false, 'Site', leo);
+  task('Revisar protótipo da nova tela', 1, today, false, 'Site'); task('Corrigir bug do login', 0, addDays(today, 2), false, 'Site');
   add('events', { date: today, time: '10:00', duration: 30, title: 'Reunião de alinhamento', place: 'Google Meet' });
   add('events', { date: today, time: '16:30', duration: 60, title: 'Dentista', place: 'Clínica Sorriso' });
   add('events', { date: addDays(today, 2), time: '19:00', duration: 120, title: 'Jantar com a família', place: '' });
