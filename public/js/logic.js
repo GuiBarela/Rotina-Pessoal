@@ -7,7 +7,7 @@
 (function (root) {
 const VERSION = '2.0.0';
 const MOODS = ['', 'Ótimo', 'Bem', 'Ok', 'Cansado', 'Difícil'];
-const DEFAULT_SETTINGS = { name: '', waterGoal: 8, cupMl: 250, focusMin: 25, longFocusMin: 50, breakMin: 5 };
+const DEFAULT_SETTINGS = { name: '', lang: '', waterGoal: 8, cupMl: 250, focusMin: 25, longFocusMin: 50, breakMin: 5 };
 const TABLES = ['settings', 'members', 'routine', 'routine_log', 'tasks', 'habits', 'habit_log', 'days', 'focus_sessions', 'events', 'notes', 'workouts', 'transactions', 'goals'];
 const BOOL_COLS = { tasks: ['done'], notes: ['pinned'], workouts: ['done'] };
 const COLS = {
@@ -70,6 +70,7 @@ const email = v => { if (typeof v !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.
 function cleanSettings(p, cur) {
   const n = { ...cur };
   if ('name' in p) n.name = typeof p.name === 'string' ? p.name.trim().slice(0, 40) : '';
+  if ('lang' in p) n.lang = oneOf('Idioma', ['', 'pt', 'en'])(p.lang);
   if ('waterGoal' in p) n.waterGoal = int(p.waterGoal, 'Meta de água', 1, 20);
   if ('cupMl' in p) n.cupMl = int(p.cupMl, 'Tamanho do copo', 50, 1000);
   if ('focusMin' in p) n.focusMin = int(p.focusMin, 'Foco curto', 1, 180);
@@ -198,7 +199,8 @@ function normalizeBackup(data) {
 }
 
 /* ---------- dados de exemplo ---------- */
-function sampleData(today = dateKey()) {
+// tr traduz os textos de exemplo para o idioma da pessoa (o humor fica sempre na chave em português).
+function sampleData(today = dateKey(), tr = s => s) {
   const start = addDays(today, -27), created = start + ' 07:00:00';
   let s = 42; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
   const T = Object.fromEntries(TABLES.map(t => [t, []]));
@@ -240,6 +242,8 @@ function sampleData(today = dateKey()) {
   add('goals', { title: 'Ler 12 livros no ano', current: 9, target: 12, unit: 'livros', deadline: today.slice(0, 4) + '-12-31', area: 'Pessoal', done_at: null });
   add('goals', { title: 'Reserva de emergência', current: 7800, target: 15000, unit: 'R$', deadline: null, area: 'Finanças', done_at: null });
   add('goals', { title: 'Correr 100 km no mês', current: 42, target: 100, unit: 'km', deadline: addDays(today, 20), area: 'Fitness', done_at: null });
+  for (const t of ['routine', 'tasks', 'habits', 'events', 'notes', 'workouts', 'transactions', 'goals'])
+    for (const r of T[t]) for (const c of ['text', 'name', 'title', 'body', 'description', 'category', 'kind', 'place', 'project', 'unit', 'area']) if (r[c]) r[c] = tr(r[c]);
   for (const r of T.routine_log.concat(T.habit_log, T.days, T.focus_sessions)) { delete r.id; delete r.created_at; }
   return T;
 }

@@ -53,6 +53,7 @@ supabase/schema.sql       tabelas + regras de segurança (RLS)
 public/index.html         página
 public/css/style.css      visual liquid glass
 public/js/config.js       URL e anon key do seu Supabase
+public/js/i18n.js         textos em inglês e troca de idioma (texto novo na tela? traduza aqui; o teste avisa se faltar)
 public/js/logic.js        regras do painel (datas, validação, sequências, estatísticas)
 public/js/db.js           conversa com o Supabase
 public/js/core.js         menu, login, formulários, avisos, timer

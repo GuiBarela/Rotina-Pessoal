@@ -329,7 +329,7 @@ route('POST', '/api/import', async ({ body }) => {
 });
 route('POST', '/api/reset', async ({ body }) => {
   await wipe(true);
-  if (body.sample) await load(L.sampleData());
+  if (body.sample) await load(L.sampleData(undefined, window.I18N?.tr));
   return { ok: true };
 });
 

@@ -343,3 +343,4 @@ select option{background:var(--solid)}
 
 .authlinks{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:16px 0 0}
 .auth-card ol li{margin:6px 0}
+.langsel{display:flex;justify-content:center;margin-top:18px}

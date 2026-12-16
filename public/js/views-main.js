@@ -1,6 +1,7 @@
 'use strict';
 /* Telas: Hoje, Trabalho, Agenda e Notas */
 (() => {
+const { tr, html } = I18N;
 const { $, $$, esc, pad, dkey, parseKey, addDays, ddmm, fmtDay, relDay, brl, num, mins, ICON, chk, acts, more, stagger, api, act, removeWithUndo, toast, form } = P;
 
 /* ---------- formulários compartilhados ---------- */
@@ -36,29 +37,29 @@ const taskMeta = (t, members) => {
   let due = '';
   if (t.due && !t.done) {
     const today = dkey();
-    due = t.due < today ? '<span class="tag hot">atrasada</span>' : t.due === today ? '<span class="tag hot">hoje</span>' : `<span class="tag">${t.due === addDays(today, 1) ? 'amanhã' : 'até ' + ddmm(t.due)}</span>`;
+    due = t.due < today ? html`<span class="tag hot">atrasada</span>` : t.due === today ? html`<span class="tag hot">hoje</span>` : html`<span class="tag">${t.due === addDays(today, 1) ? tr('amanhã') : tr('até {d}', { d: ddmm(t.due) })}</span>`;
   }
   return { meta: bits.join(' · '), due };
 };
 const taskLi = (t, members) => {
   const { meta, due } = taskMeta(t, members);
-  return `<li class="li ${t.done ? 'done' : ''}" data-id="${esc(t.id)}">${chk(t.done, 'Concluir ' + t.text)}
-    <div class="main"><span class="t">${t.priority ? '<span class="dot" title="Importante"></span>' : ''}${esc(t.text)}${due}</span>${meta ? `<span class="m">${meta}</span>` : ''}</div>${acts()}</li>`;
+  return html`<li class="li ${t.done ? 'done' : ''}" data-id="${esc(t.id)}">${chk(t.done, tr('Concluir {x}', { x: t.text }))}
+    <div class="main"><span class="t">${t.priority ? html`<span class="dot" title="Importante"></span>` : ''}${esc(t.text)}${due}</span>${meta ? html`<span class="m">${meta}</span>` : ''}</div>${acts()}</li>`;
 };
 
 /* ================= HOJE ================= */
 P.views.hoje = {
   async render(el) {
     const h = new Date().getHours(), g = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-    el.innerHTML = `<div class="hero"><h1>${g}, ${esc(P.user.name)}</h1><p>${fmtDay(dkey())}</p></div><div class="cards" id="hc"></div>`;
-    let o; try { o = await api('GET', '/api/overview?date=' + dkey()); } catch (e) { $('#hc', el).innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
-    const card = (title, link, body) => `<section class="card hov"><div class="chead"><h2>${title}</h2>${more(link)}</div>${body}</section>`;
-    const evs = o.events.length ? `<ul class="list">${o.events.map(e => `<li class="li"><span class="when">${esc(e.time || '—')}</span><div class="main"><span class="t">${esc(e.title)}</span><span class="m">${[e.place && esc(e.place), e.duration ? mins(e.duration) : ''].filter(Boolean).join(' · ')}</span></div></li>`).join('')}</ul>` : '<p class="empty">Nenhum compromisso.</p>';
-    const tasks = o.tasks.length ? `<ul class="list" data-k="tasks">${o.tasks.map(t => taskLi(t, []).replace(acts(), '')).join('')}</ul>` : '<p class="empty">Nada atrasado nem para hoje.</p>';
-    const habits = o.habits.length ? `<ul class="list" data-k="habits">${o.habits.map(x => `<li class="li ${x.done ? 'done' : ''}" data-id="${esc(x.id)}">${chk(x.done, x.name)}<div class="main"><span class="t">${esc(x.name)}</span></div></li>`).join('')}</ul>` : '<p class="empty">Nenhum hábito criado.</p>';
-    const wos = o.workouts.length ? `<ul class="list" data-k="workouts">${o.workouts.map(w => `<li class="li ${w.done ? 'done' : ''}" data-id="${esc(w.id)}">${chk(w.done, w.title)}<div class="main"><span class="t">${esc(w.title)}</span><span class="m">${[w.time, mins(w.duration)].filter(Boolean).join(' · ')}</span></div></li>`).join('')}</ul>` : '<p class="empty">Nenhum treino para hoje.</p>';
-    const spend = `<div class="big-money" id="spent">${brl(0)}</div>${o.spending.items.length ? `<ul class="list" style="margin-top:10px">${o.spending.items.map(t => `<li class="li"><div class="main"><span class="t">${esc(t.description)}</span>${t.category ? `<span class="m">${esc(t.category)}</span>` : ''}</div><span class="amt">${brl(t.amount)}</span></li>`).join('')}</ul>` : ''}`;
-    const goals = o.goals.length ? o.goals.map(x => { const p = Math.max(0, Math.min(1, x.current / x.target)); return `<div class="goal"><div class="row1"><span class="t">${esc(x.title)}</span><span class="v">${num(x.current)} / ${num(x.target)} ${esc(x.unit)}</span></div><div class="prog"><i style="width:${(p * 100).toFixed(1)}%"></i></div></div>`; }).join('') : '<p class="empty">Nenhuma meta em aberto.</p>';
+    el.innerHTML = html`<div class="hero"><h1>${tr(g)}, ${esc(P.user.name)}</h1><p>${fmtDay(dkey())}</p></div><div class="cards" id="hc"></div>`;
+    let o; try { o = await api('GET', '/api/overview?date=' + dkey()); } catch (e) { $('#hc', el).innerHTML = html`<p class="empty">${esc(tr(e.message))}</p>`; return; }
+    const card = (title, link, body) => html`<section class="card hov"><div class="chead"><h2>${tr(title)}</h2>${more(link)}</div>${body}</section>`;
+    const evs = o.events.length ? html`<ul class="list">${o.events.map(e => html`<li class="li"><span class="when">${esc(e.time || '—')}</span><div class="main"><span class="t">${esc(e.title)}</span><span class="m">${[e.place && esc(e.place), e.duration ? mins(e.duration) : ''].filter(Boolean).join(' · ')}</span></div></li>`).join('')}</ul>` : html`<p class="empty">Nenhum compromisso.</p>`;
+    const tasks = o.tasks.length ? html`<ul class="list" data-k="tasks">${o.tasks.map(t => taskLi(t, []).replace(acts(), '')).join('')}</ul>` : html`<p class="empty">Nada atrasado nem para hoje.</p>`;
+    const habits = o.habits.length ? html`<ul class="list" data-k="habits">${o.habits.map(x => html`<li class="li ${x.done ? 'done' : ''}" data-id="${esc(x.id)}">${chk(x.done, x.name)}<div class="main"><span class="t">${esc(x.name)}</span></div></li>`).join('')}</ul>` : html`<p class="empty">Nenhum hábito criado.</p>`;
+    const wos = o.workouts.length ? html`<ul class="list" data-k="workouts">${o.workouts.map(w => html`<li class="li ${w.done ? 'done' : ''}" data-id="${esc(w.id)}">${chk(w.done, w.title)}<div class="main"><span class="t">${esc(w.title)}</span><span class="m">${[w.time, mins(w.duration)].filter(Boolean).join(' · ')}</span></div></li>`).join('')}</ul>` : html`<p class="empty">Nenhum treino para hoje.</p>`;
+    const spend = html`<div class="big-money" id="spent">${brl(0)}</div>${o.spending.items.length ? html`<ul class="list" style="margin-top:10px">${o.spending.items.map(t => html`<li class="li"><div class="main"><span class="t">${esc(t.description)}</span>${t.category ? html`<span class="m">${esc(t.category)}</span>` : ''}</div><span class="amt">${brl(t.amount)}</span></li>`).join('')}</ul>` : ''}`;
+    const goals = o.goals.length ? o.goals.map(x => { const p = Math.max(0, Math.min(1, x.current / x.target)); return html`<div class="goal"><div class="row1"><span class="t">${esc(x.title)}</span><span class="v">${num(x.current)} / ${num(x.target)} ${esc(x.unit)}</span></div><div class="prog"><i style="width:${(p * 100).toFixed(1)}%"></i></div></div>`; }).join('') : html`<p class="empty">Nenhuma meta em aberto.</p>`;
     $('#hc', el).innerHTML = card('Agenda de hoje', 'agenda', evs) + card('Tarefas em foco', 'trabalho', tasks) + card('Hábitos de hoje', 'autocuidado', habits)
       + card('Treinos de hoje', 'fitness', wos) + card('Gastos de hoje', 'financas', spend) + card('Metas em andamento', 'metas', goals);
     stagger(el);
@@ -90,10 +91,10 @@ P.views.trabalho = {
   leave() { offTimer && offTimer(); offTimer = null; },
   async render(el) {
     this.leave();
-    el.innerHTML = `<div class="phead"><div><h1>Trabalho</h1><p id="wsum">&nbsp;</p></div><div class="acts"><button class="btn pri" id="newTask">${ICON.plus} Nova tarefa</button></div></div>
+    el.innerHTML = html`<div class="phead"><div><h1>Trabalho</h1><p id="wsum">&nbsp;</p></div><div class="acts"><button class="btn pri" id="newTask">${ICON.plus} Nova tarefa</button></div></div>
     <div class="cols">
       <section class="card"><div class="chead"><h2>Tarefas</h2>
-        <div class="seg" id="wf">${[['open', 'Abertas'], ['today', 'Hoje'], ['late', 'Atrasadas'], ['done', 'Feitas']].map(([k, l]) => `<button data-f="${k}" aria-pressed="${wFilter === k}">${l}</button>`).join('')}</div></div>
+        <div class="seg" id="wf">${[['open', 'Abertas'], ['today', 'Hoje'], ['late', 'Atrasadas'], ['done', 'Feitas']].map(([k, l]) => html`<button data-f="${k}" aria-pressed="${wFilter === k}">${tr(l)}</button>`).join('')}</div></div>
         <div id="wproj" class="quick" style="margin:-4px 0 10px"></div>
         <ul class="list" id="wl"></ul>
         <form class="quick" id="wq"><input type="text" id="wqText" placeholder="Adicionar tarefa rápida e apertar Enter" maxlength="300" aria-label="Nova tarefa"><button class="btn">Adicionar</button></form>
@@ -111,20 +112,20 @@ P.views.trabalho = {
     const draw = () => {
       const today = dkey();
       const projects = [...new Set(tasks.map(t => t.project).filter(Boolean))].sort();
-      $('#wproj', el).innerHTML = projects.length ? ['', ...projects].map(p => `<button class="btn sm ${wProject === p ? 'pri' : ''}" data-p="${esc(p)}">${p ? esc(p) : 'Todos os projetos'}</button>`).join('') : '';
+      $('#wproj', el).innerHTML = projects.length ? ['', ...projects].map(p => html`<button class="btn sm ${wProject === p ? 'pri' : ''}" data-p="${esc(p)}">${p ? esc(p) : tr('Todos os projetos')}</button>`).join('') : '';
       const list = tasks.filter(t => (!wProject || t.project === wProject) && (
         wFilter === 'open' ? !t.done : wFilter === 'done' ? t.done : wFilter === 'today' ? !t.done && t.due === today : !t.done && t.due && t.due < today));
-      $('#wl', el).innerHTML = list.length ? list.map(t => taskLi(t, members)).join('') : `<li class="empty">${wFilter === 'done' ? 'Nenhuma tarefa concluída nos últimos 7 dias.' : 'Nada por aqui. Bom trabalho!'}</li>`;
+      $('#wl', el).innerHTML = list.length ? list.map(t => taskLi(t, members)).join('') : html`<li class="empty">${tr(wFilter === 'done' ? 'Nenhuma tarefa concluída nos últimos 7 dias.' : 'Nada por aqui. Bom trabalho!')}</li>`;
       const open = tasks.filter(t => !t.done), td = open.filter(t => t.due && t.due <= today).length;
-      $('#wsum', el).textContent = `${open.length} ${open.length === 1 ? 'tarefa aberta' : 'tarefas abertas'} · ${td} para hoje ou atrasadas`;
+      $('#wsum', el).textContent = `${open.length} ${tr(open.length === 1 ? 'tarefa aberta' : 'tarefas abertas')} · ${tr('{n} para hoje ou atrasadas', { n: td })}`;
       el._projects = projects;
     };
     const load = async () => {
-      try { [tasks, members] = await Promise.all([api('GET', '/api/tasks'), api('GET', '/api/members')]); draw(); } catch (e) { $('#wl', el).innerHTML = `<li class="empty">${esc(e.message)}</li>`; }
+      try { [tasks, members] = await Promise.all([api('GET', '/api/tasks'), api('GET', '/api/members')]); draw(); } catch (e) { $('#wl', el).innerHTML = html`<li class="empty">${esc(tr(e.message))}</li>`; }
       try {
         const s = await api('GET', '/api/stats?days=7'), wk = s.days.reduce((a, d) => a + d.focus, 0), td = s.days.at(-1).focus;
         const best = s.days.reduce((a, d) => d.focus > a.focus ? d : a, s.days[0]);
-        $('#wfig', el).innerHTML = [[mins(td), 'hoje'], [mins(wk), 'nos últimos 7 dias'], [best.focus ? fmtDay(best.date, { weekday: 'short' }) : '—', 'dia mais focado']].map(([b, l]) => `<div class="fig"><b>${esc(b)}</b><span>${l}</span></div>`).join('');
+        $('#wfig', el).innerHTML = [[mins(td), 'hoje'], [mins(wk), 'nos últimos 7 dias'], [best.focus ? fmtDay(best.date, { weekday: 'short' }) : '—', 'dia mais focado']].map(([b, l]) => html`<div class="fig"><b>${esc(b)}</b><span>${tr(l)}</span></div>`).join('');
       } catch {}
     };
     $('#newTask', el).onclick = () => F.task({ project: wProject }, members, el._projects || [], load);
@@ -155,9 +156,9 @@ P.views.trabalho = {
       tt.textContent = T.text();
       $('#tpg', el).style.strokeDashoffset = 565.5 * (1 - s / total);
       $('#tpg', el).style.stroke = T.T.mode === 'break' ? 'var(--ok)' : 'var(--ink)';
-      $('#ts', el).textContent = T.T.run ? (T.T.mode === 'break' ? 'pausa' : 'focando') : s < total ? 'pausado' : 'pronto';
+      $('#ts', el).textContent = tr(T.T.run ? (T.T.mode === 'break' ? 'pausa' : 'focando') : s < total ? 'pausado' : 'pronto');
       $('#tr', el).classList.toggle('run', T.T.run);
-      $('#tgo', el).textContent = T.T.run ? 'Pausar' : s < total ? 'Continuar' : 'Começar';
+      $('#tgo', el).textContent = tr(T.T.run ? 'Pausar' : s < total ? 'Continuar' : 'Começar');
       const bs = $$('#tm button', el);
       bs[0].textContent = P.settings.focusMin + ' min'; bs[1].textContent = P.settings.longFocusMin + ' min';
       bs.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === T.T.mode));
@@ -179,8 +180,8 @@ P.views.agenda = {
   async render(el) {
     weekStart ||= mondayOf(dkey());
     const end = addDays(weekStart, 6), today = dkey();
-    const label = weekStart === mondayOf(today) ? 'Esta semana' : weekStart === addDays(mondayOf(today), 7) ? 'Próxima semana' : `${ddmm(weekStart)} – ${ddmm(end)}`;
-    el.innerHTML = `<div class="phead"><div><h1>Agenda</h1><p>${fmtDay(weekStart, { day: 'numeric', month: 'long' })} a ${fmtDay(end, { day: 'numeric', month: 'long' })}</p></div>
+    const label = weekStart === mondayOf(today) ? tr('Esta semana') : weekStart === addDays(mondayOf(today), 7) ? tr('Próxima semana') : `${ddmm(weekStart)} – ${ddmm(end)}`;
+    el.innerHTML = html`<div class="phead"><div><h1>Agenda</h1><p>${tr('{a} a {b}', { a: fmtDay(weekStart, { day: 'numeric', month: 'long' }), b: fmtDay(end, { day: 'numeric', month: 'long' }) })}</p></div>
       <div class="acts"><div class="daynav"><button class="ic" id="wp" aria-label="Semana anterior">${ICON.left}</button><button class="lbl" id="wt">${label}</button><button class="ic" id="wn" aria-label="Próxima semana">${ICON.right}</button></div>
       <button class="btn pri" id="newEv">${ICON.plus} Novo compromisso</button></div></div>
       <div class="week" id="wk"></div>`;
@@ -195,9 +196,9 @@ P.views.agenda = {
     const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
     $('#wk', el).innerHTML = days.map(d => {
       const list = evs.filter(e => e.date === d);
-      return `<section class="wday ${d === today ? 'today' : ''}"><h3>${fmtDay(d, { weekday: 'short' })} <b>${parseKey(d).getDate()}</b></h3>
-        ${list.map(e => `<button class="ev" data-id="${esc(e.id)}"><b>${esc(e.time || 'Dia todo')}${e.duration && e.time ? ' · ' + mins(e.duration) : ''}</b><span>${esc(e.title)}</span>${e.place ? `<small>${esc(e.place)}</small>` : ''}</button>`).join('')}
-        <button class="addev" data-d="${d}" aria-label="Adicionar em ${ddmm(d)}">+</button></section>`;
+      return html`<section class="wday ${d === today ? 'today' : ''}"><h3>${fmtDay(d, { weekday: 'short' })} <b>${parseKey(d).getDate()}</b></h3>
+        ${list.map(e => html`<button class="ev" data-id="${esc(e.id)}"><b>${esc(e.time || tr('Dia todo'))}${e.duration && e.time ? ' · ' + mins(e.duration) : ''}</b><span>${esc(e.title)}</span>${e.place ? html`<small>${esc(e.place)}</small>` : ''}</button>`).join('')}
+        <button class="addev" data-d="${d}" aria-label="${tr('Adicionar em {d}', { d: ddmm(d) })}">+</button></section>`;
     }).join('');
     stagger(el);
     $('#wk', el).onclick = e => {
@@ -212,7 +213,7 @@ P.views.agenda = {
 let noteQ = '';
 P.views.notas = {
   async render(el) {
-    el.innerHTML = `<div class="phead"><div><h1>Notas</h1><p id="nsum">&nbsp;</p></div><div class="acts"><input type="search" class="search" id="nq" placeholder="Buscar nas notas" value="${esc(noteQ)}" aria-label="Buscar nas notas"><button class="btn pri" id="newNote">${ICON.plus} Nova nota</button></div></div><div class="notes" id="nl"></div>`;
+    el.innerHTML = html`<div class="phead"><div><h1>Notas</h1><p id="nsum">&nbsp;</p></div><div class="acts"><input type="search" class="search" id="nq" placeholder="Buscar nas notas" value="${esc(noteQ)}" aria-label="Buscar nas notas"><button class="btn pri" id="newNote">${ICON.plus} Nova nota</button></div></div><div class="notes" id="nl"></div>`;
     let notes = [];
     const edit = (n = {}) => form({
       title: n.id ? 'Editar nota' : 'Nova nota', submit: 'Salvar',
@@ -223,9 +224,9 @@ P.views.notas = {
     const draw = () => {
       const q = noteQ.toLowerCase();
       const list = notes.filter(n => !q || (n.title + ' ' + n.body).toLowerCase().includes(q));
-      $('#nsum', el).textContent = `${notes.length} ${notes.length === 1 ? 'nota' : 'notas'}${q ? ` · ${list.length} encontradas` : ''}`;
-      $('#nl', el).innerHTML = list.length ? list.map(n => `<button class="card hov note" data-id="${esc(n.id)}"><h3><span>${esc(n.title || 'Sem título')}</span>${n.pinned ? ICON.pin : ''}</h3><p>${esc(n.body)}</p><small>${relDay((n.updated_at || n.created_at).slice(0, 10))}</small></button>`).join('')
-        : `<p class="empty">${q ? 'Nenhuma nota encontrada.' : 'Nenhuma nota ainda. Crie a primeira.'}</p>`;
+      $('#nsum', el).textContent = `${notes.length} ${tr(notes.length === 1 ? 'nota' : 'notas')}${q ? ' · ' + tr('{n} encontradas', { n: list.length }) : ''}`;
+      $('#nl', el).innerHTML = list.length ? list.map(n => html`<button class="card hov note" data-id="${esc(n.id)}"><h3><span>${esc(n.title || tr('Sem título'))}</span>${n.pinned ? ICON.pin : ''}</h3><p>${esc(n.body)}</p><small>${relDay((n.updated_at || n.created_at).slice(0, 10))}</small></button>`).join('')
+        : html`<p class="empty">${tr(q ? 'Nenhuma nota encontrada.' : 'Nenhuma nota ainda. Crie a primeira.')}</p>`;
       stagger(el);
     };
     const load = async () => { try { notes = await api('GET', '/api/notes'); draw(); } catch (e) { toast(e.message); } };
