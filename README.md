@@ -24,6 +24,15 @@ O site é só a pasta `public/` (HTML, CSS e JS), sem build.
 
 Cada `git push` na branch principal publica a versão nova.
 
+## Aplicativo no celular
+
+O site também é um aplicativo instalável (PWA):
+
+- **Android (Chrome):** entre no painel e toque em **Instalar** (ou menu ⋮ → Instalar app).
+- **iPhone (Safari):** Compartilhar → **Adicionar à Tela de Início**.
+
+Ao criar um arquivo novo em `public/js` ou `public/css`, inclua também na lista `FILES` de `public/sw.js`.
+
 ## Rodar no próprio computador (opcional)
 
 ```powershell

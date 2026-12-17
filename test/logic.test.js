@@ -124,3 +124,13 @@ test('toda chamada das telas tem rota na camada do Supabase', async () => {
     assert.ok(!err || !/Rota não encontrada/.test(err.message), `${m} ${url} sem rota`);
   }
 });
+
+test('o aplicativo guarda todos os arquivos que a página carrega', () => {
+  const fs = require('node:fs'), path = require('node:path'), pub = path.join(__dirname, '../public');
+  const sw = fs.readFileSync(path.join(pub, 'sw.js'), 'utf8'), page = fs.readFileSync(path.join(pub, 'index.html'), 'utf8');
+  const files = sw.match(/const FILES = \[(.+?)\]/)[1].match(/[^', ]+/g);
+  for (const f of files) assert.ok(f === '/' || fs.existsSync(path.join(pub, f)), f);
+  for (const m of page.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) assert.ok(files.includes('/' + m[1]), m[1]);
+  assert.ok(page.includes(sw.match(/const CDN = '(.+?)'/)[1]));
+  for (const i of JSON.parse(fs.readFileSync(path.join(pub, 'manifest.webmanifest'), 'utf8')).icons) assert.ok(fs.existsSync(path.join(pub, i.src)), i.src);
+});

@@ -13,6 +13,8 @@ const EN = {
   'Sem conexão com o servidor. Tentando de novo…': 'No connection to the server. Trying again…',
   'Ontem': 'Yesterday', 'Amanhã': 'Tomorrow', 'Ver tudo': 'See all', 'Editar': 'Edit', 'Remover': 'Remove', 'Salvar': 'Save', 'Adicionar': 'Add', 'Cancelar': 'Cancel', 'Fechar': 'Close', 'Confirmar': 'Confirm',
   '{campo}: digite um valor maior que zero': '{campo}: enter a value greater than zero', 'Idioma': 'Language', 'Português': 'Português', 'English': 'English',
+  'Instalar o aplicativo': 'Install the app', 'Abra o painel direto da tela inicial.': 'Open the dashboard straight from your home screen.', 'Instalar': 'Install', 'Agora não': 'Not now',
+  'Toque em Compartilhar e depois em "Adicionar à Tela de Início".': 'Tap Share, then "Add to Home Screen".',
   // login
   'Entrar': 'Log in', 'Use o e-mail e a senha da sua conta.': 'Use your account email and password.', 'E-mail': 'Email', 'Senha': 'Password', 'Criar conta': 'Create account', 'Esqueci a senha': 'Forgot password',
   'Seus dados ficam guardados na sua conta.': 'Your data is stored in your account.', 'Seu nome': 'Your name', 'Senha (mín. 6 caracteres)': 'Password (min. 6 characters)', 'Repita a senha': 'Repeat password', 'Já tenho conta': 'I already have an account',

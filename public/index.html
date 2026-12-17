@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#e9eff3">
+<meta name="theme-color" content="#e9eff3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080c14" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Rotina">
 <title>Painel</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -32,6 +35,12 @@
   <main class="wrap" id="view" tabindex="-1"></main>
 </div>
 
+<aside class="install" id="install" aria-label="Instalar o aplicativo" data-t-label="Instalar o aplicativo" hidden>
+  <img src="/icons/icon-192.png" width="44" height="44" alt="">
+  <div><b data-t="Instalar o aplicativo">Instalar o aplicativo</b><small id="installHow" data-t="Abra o painel direto da tela inicial.">Abra o painel direto da tela inicial.</small></div>
+  <button class="btn pri" id="installBtn" data-t="Instalar">Instalar</button>
+  <button class="navbtn" id="installNo" data-t="Agora não">Agora não</button>
+</aside>
 <dialog id="formDlg" class="modal"></dialog>
 <div class="toast" id="toast" role="status"><span id="toastTx"></span><button class="tbtn" id="undo" data-t="Desfazer">Desfazer</button></div>
 
@@ -44,6 +53,7 @@
 <script src="js/views-main.js"></script>
 <script src="js/views-life.js"></script>
 <script src="js/autocuidado.js"></script>
+<script src="js/app.js"></script>
 <script>P.boot()</script>
 <!-- Vercel Analytics: só existe no site publicado; no servidor local não carrega -->
 <script>

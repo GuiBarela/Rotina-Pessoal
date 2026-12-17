@@ -344,3 +344,14 @@ select option{background:var(--solid)}
 .authlinks{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:16px 0 0}
 .auth-card ol li{margin:6px 0}
 .langsel{display:flex;justify-content:center;margin-top:18px}
+
+/* convite para instalar o aplicativo */
+.install{position:fixed;left:50%;bottom:16px;z-index:50;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(520px,calc(100vw - 24px));padding:12px 14px;border-radius:22px;background:var(--solid);color:var(--ink);border:1px solid var(--edge);box-shadow:var(--sh2)}
+.install[hidden],.install [hidden]{display:none}
+.install img{border-radius:11px;flex:none}
+.install div{flex:1;min-width:0}
+.install b,.install small{display:block}
+.install small{color:var(--mute);line-height:1.35}
+.install .btn,.install .navbtn{flex:none}
+@media(max-width:480px){.install{flex-wrap:wrap}.install div{flex:1 1 calc(100% - 60px)}.install .btn,.install .navbtn{flex:1;justify-content:center;text-align:center}}
+.auth:not([hidden])~.install{display:none}
