@@ -45,5 +45,16 @@
 <script src="js/views-life.js"></script>
 <script src="js/autocuidado.js"></script>
 <script>P.boot()</script>
+<!-- Vercel Analytics: só existe no site publicado; no servidor local não carrega -->
+<script>
+if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  // Tira # e ? do endereço: o link de recuperar senha traz um token ali
+  window.va('beforeSend', (e) => ({ ...e, url: e.url.split(/[?#]/)[0] }));
+  const s = document.createElement('script');
+  s.defer = true; s.src = '/_vercel/insights/script.js';
+  document.head.append(s);
+}
+</script>
 </body>
 </html>
